@@ -27,7 +27,8 @@ def guarda_ip_lista(archivo):
 def comprobar_ping_ip(ip_list):
      # está funcion ejecuta un ping por cada ip que haya en la lista (ip_list)
      # vamos a tener en cuenta que vamos a trabajar con IPv4 así que debemos importar IPv4Address
-     # también vamos a utilizar subprocess.run() --> esto nos va a permitir ejecutar un programa, esperar a que termine y obtener sus resultados
+     # también vamos a utilizar subprocess.run() --> esto nos va a permitir ejecutar un 
+     # programa, esperar a que termine y obtener sus resultados
 
      # comprobamos que la list no esté vacía
      if not ip_list:
@@ -45,7 +46,8 @@ def comprobar_ping_ip(ip_list):
 
             # ejecución y almacenamiento de la salida de los pings
             resultado = subprocess.run(
-               ["ping", "-4", "-n", "1", "-w", "1000", ip], # (-4 --> IPv4) (-n 1 --> envía 1 petición) (-w 1000 --> espera 1000 milisegundos para una respuesta)
+               # (-4 --> IPv4) (-n 1 --> envía 1 petición) (-w 1000 --> espera 1000 milisegundos para una respuesta)
+               ["ping", "-4", "-n", "1", "-w", "1000", ip],
                capture_output= True,
                text= True,
                timeout= 5 # le ponemos un tiempo máximo de ejecución al subprocess
@@ -65,7 +67,9 @@ def comprobar_ping_ip(ip_list):
         else:
             # comprobamos que ip responden al ping y cuales no
             responde = (
-                resultado.returncode == 0 and "ttl=" in resultado.stdout.lower() # utilizamos el .returncode para ver si el código con el que ha terminado es = 0, y el stdout para ver el texto que ha mostrado en el comando
+                # utilizamos el .returncode para ver si el código con el que ha terminado es = 0, y el stdout 
+                # para ver el texto que ha mostrado en el comando
+                resultado.returncode == 0 and "ttl=" in resultado.stdout.lower()
             )
 
             if responde:
