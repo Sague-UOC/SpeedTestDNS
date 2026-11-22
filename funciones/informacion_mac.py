@@ -9,11 +9,11 @@ from datetime import datetime
 from pathlib import Path
 
 def info_mac():
-    # la función obtiene y muestra las MAC de los adaptadores instalados
+    """ la función obtiene y muestra las MAC de los adaptadores instalados """
 
     try:
         resultado = subprocess.run(
-            ["getmac", "/v", "/fo", "csv", "/nh"], #(/v --> info detallada) (/fo csv --> presenta en csv) (/nh --> elimina la cabecera del comando)
+            ["getmac", "/v", "/fo", "csv", "/nh"], # (/v --> info detallada) (/fo csv --> presenta en csv) (/nh --> elimina la cabecera del comando)
             capture_output= True,
             text= True,
             encoding= "oem", # codificación de windows

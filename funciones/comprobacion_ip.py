@@ -10,11 +10,11 @@ from ipaddress import IPv4Address
 from pathlib import Path
 
 def obtener_ruta(nombre, ubi):
-    # creamos la ruta completa del archivo
+    """ creamos la ruta completa del archivo """
     return Path(ubi) / nombre
 
 def guarda_ip_lista(archivo):
-    # retorna la lista con todas las ip
+    """ retorna la lista con todas las ip """
     ip_list = []
 
     for linea in archivo: # vamos a tener que hacer más funciones para la obtención de archivo en opcion1()
@@ -25,12 +25,12 @@ def guarda_ip_lista(archivo):
     return ip_list
 
 def comprobar_ping_ip(ip_list):
-     # está funcion ejecuta un ping por cada ip que haya en la lista (ip_list)
-     # vamos a tener en cuenta que vamos a trabajar con IPv4 así que debemos importar IPv4Address
-     # también vamos a utilizar subprocess.run() --> esto nos va a permitir ejecutar un 
-     # programa, esperar a que termine y obtener sus resultados
+     """ está funcion ejecuta un ping por cada ip que haya en la lista (ip_list)
+     vamos a tener en cuenta que vamos a trabajar con IPv4 así que debemos importar IPv4Address
+     también vamos a utilizar subprocess.run() --> esto nos va a permitir ejecutar un 
+     programa, esperar a que termine y obtener sus resultados """
 
-     # comprobamos que la list no esté vacía
+    # comprobamos que la list no esté vacía
      if not ip_list:
         print("No hay direcciones para comprobar")
         return
@@ -72,49 +72,50 @@ def comprobar_ping_ip(ip_list):
                 resultado.returncode == 0 and "ttl=" in resultado.stdout.lower()
             )
 
-            if responde:
-                print(f"{ip} responde al ping")
+        if responde:
+            print(f"{ip} responde al ping")
 
-            else:
-                print(f"{ip} sin respuesta positiva")
+        else:
+            print(f"{ip} sin respuesta positiva")
 
 
 
 def opcion1():
-    # pedimos al usuario el nombre y la ruta del archivo de texto
-                nombre = input("Ingrese el nombre del archivo (.txt): ").strip()
-                # si no se entra nada vamos a asumir la ruta "hardcodeada" más cómodo de momento
-                if not nombre:
-                    nombre = "web_2026_1.txt"
+    """ pedimos al usuario el nombre y la ruta del archivo de texto """
+
+    nombre = input("Ingrese el nombre del archivo (.txt): ").strip()
+    # si no se entra nada vamos a asumir la ruta "hardcodeada" más cómodo de momento
+    if not nombre:
+        nombre = "web_2026_1.txt"
     
-                ubicacion = input("Ingrese la ruta del archivo: ").strip()
-                # si no se entra nada vamos a asumir la ruta "hardcodeada" más cómodo de momento
-                if not ubicacion:
-                    ubicacion = "."
+    ubicacion = input("Ingrese la ruta del archivo: ").strip()
+    # si no se entra nada vamos a asumir la ruta "hardcodeada" más cómodo de momento
+    if not ubicacion:
+            ubicacion = "."
     
-                ruta = obtener_ruta(nombre, ubicacion)
+    ruta = obtener_ruta(nombre, ubicacion)
     
-                try:
-                    # abrimos el archivo y leemos su contenido
-                    with ruta.open("r") as archivo:
-                        print("\n Contenido del archivo: ")
+    try:
+        # abrimos el archivo y leemos su contenido
+        with ruta.open("r") as archivo:
+            print("\n Contenido del archivo: ")
 
-                        ip_list = guarda_ip_lista(archivo)
+            ip_list = guarda_ip_lista(archivo)
 
-                        # muestra todas las ip almacenadas
-                        for ip in ip_list:
-                            print(ip)
+            # muestra todas las ip almacenadas
+            for ip in ip_list:
+                print(ip)
     
-                except (UnicodeError, OSError) as error:
-                        print(f"Error: No se pudo abrir el archivo {error}.")
+    except (UnicodeError, OSError) as error:
+            print(f"Error: No se pudo abrir el archivo {error}.")
 
-                else:
-                    print() # linea vacía para mejora visual 
-                    comprobar_ping_ip(ip_list)
+    else:
+        print() # linea vacía para mejora visual 
+        comprobar_ping_ip(ip_list)
 
 
-# funcion para el submenú de comprobación de IP, nos permite seleccionar un archivo y mostrar su contenido
 def menu_comprobacion_ip():
+    """ funcion para el submenú de comprobación de IP, nos permite seleccionar un archivo y mostrar su contenido """
 
     opcion = ""
 

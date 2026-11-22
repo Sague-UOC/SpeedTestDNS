@@ -13,8 +13,8 @@ from ipaddress import IPv4Address
 from pathlib import Path
 
 def obtener_adaptadores():
-    # obtiene los adaptadores y extrae su configuración IPv4.
-    # interpretamos la salida de ipconfig de mi pc que es la de Windows en español.
+    """ obtiene los adaptadores y extrae su configuración IPv4.
+    interpretamos la salida de ipconfig de mi pc que es la de Windows en español. """
 
     try:
         resultado = subprocess.run(
@@ -107,8 +107,8 @@ def obtener_adaptadores():
 
 
 def informe_adaptador():
-    # nos permite seleccionar un adaptador y mostrar sus datos
-    # dispone de un submenú para la selección
+    """ nos permite seleccionar un adaptador y mostrar sus datos
+    dispone de un submenú para la selección """
 
     adaptadores = obtener_adaptadores()
 

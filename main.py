@@ -1,11 +1,17 @@
-# --- MENÚ PRINCIPAL ---
+""" --- MENÚ PRINCIPAL ---
+from funciones.comprobacion_ip import menu_comprobacion_ip
+from funciones.informacion_mac import info_mac
+from funciones.configuracion_red import informe_adaptador
+"""
+
 from funciones.comprobacion_ip import menu_comprobacion_ip
 from funciones.informacion_mac import info_mac
 from funciones.configuracion_red import informe_adaptador
 
+
 def menu_principal():
 
-    # inicializa la variable de opción
+    """ inicializa la variable de opción """
     opcion = ""
 
     # bucle principal del menú con salida cuando el usuario ingresa "0"
