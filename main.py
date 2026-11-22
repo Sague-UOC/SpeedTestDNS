@@ -23,6 +23,7 @@ def menu_principal():
         print("2. Información de MAC")
         print("3. Configuración de Red")
         print("4. Leer IPs DNS")
+        print("5. Configuración de Red Completa")
         print("0. Salir")
 
         # lee la opción del usuario

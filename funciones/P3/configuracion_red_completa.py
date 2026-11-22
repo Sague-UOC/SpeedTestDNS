@@ -2,8 +2,7 @@
 
 '''
 import subprocess
-
-import funciones.P2.configuracion_red as configuracion_red # Podemos aprovechar las funciones de configuracion_red.py
+from pathlib import Path
 
 def obtener_configuracion_completa():
     """Consulta la configuración de red completa y la devuelve como texto."""
@@ -33,6 +32,27 @@ def obtener_configuracion_completa():
 
     return resultado.stdout # Devolvemos el texto completo de la configuración de red
 
+def informe_configuracion(configuracion):
+    """Guarda en el archivo configuracionlocal_Sague.txt la configuración de red completa."""
+
+    carpeta_proyecto = Path(__file__).resolve().parent.parent.parent
+    ruta_txt = carpeta_proyecto / "configuracionlocal_Sague.txt"
+
+    try:
+        with ruta_txt.open(
+            "w", # utilizamos esta config que crea el archivo si no existe, y lo reemlaza su contenidosi ya existe
+            encoding= "utf-8"
+        ) as archivo:
+    
+            # escribimos el informe en el archivo .txt creado
+            archivo.write(configuracion)
+    
+    except OSError as error:
+        print(f"No se ha podido guardar el informe: {error}")
+    
+    else:
+        print(f"Informe guardado en: {ruta_txt}")
+
 def menu_configuracion_red_completa():
     """Muestra la configuración de red completa al usuario."""
 
@@ -41,5 +61,6 @@ def menu_configuracion_red_completa():
 
     if configuracion:
         print(configuracion)
+        informe_configuracion(configuracion)  # Guardamos el informe en un archivo
     else:
         print("No se pudo obtener la configuración de red completa.")
