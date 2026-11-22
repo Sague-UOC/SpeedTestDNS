@@ -10,6 +10,7 @@ from funciones.P2.configuracion_red import informe_adaptador
 from funciones.P3.archivos import solicitar_archivo_dns
 from funciones.P3.configuracion_red_completa import menu_configuracion_red_completa
 from funciones.P3.modificar_dns import menu_modificar_dns
+from funciones.P3.modificar_dns import desempatar_por_saltos
 
 
 def menu_principal():
@@ -43,7 +44,9 @@ def menu_principal():
         elif opcion == "5":
             menu_configuracion_red_completa()
         elif opcion == "6":
-            menu_modificar_dns()
+            ganador, saltos = desempatar_por_saltos(["8.8.8.8", "1.1.1.1"])
+            print("Resultado:", ganador, saltos)
+            # menu_modificar_dns()
         else:
             if opcion != "0":
                 print("Opción inválida. Por favor, seleccione una opción válida.")

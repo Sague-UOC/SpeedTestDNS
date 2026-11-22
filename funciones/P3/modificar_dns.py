@@ -3,8 +3,12 @@
 '''
 
 import subprocess
+from ipaddress import IPv4Address
+from pathlib import Path
+from datetime import datetime
 
 import funciones.P2.configuracion_red as configuracion_red # Podemos aprovechar las funciones de configuracion_red.py
+import funciones.P3.archivos as archivos # Podemos aprovechar las funciones de archivos.py
 
 from time import perf_counter
 import dns.exception
@@ -42,17 +46,6 @@ def seleccionar_adaptador():
             return adaptadores[seleccion - 1]
 
         print("Selección inválida. Intente nuevamente.")
-
-
-def modificar_dns(adaptador, dns_primario):
-    """Modifica la configuración de DNS del adaptador seleccionado."""
-
-    print(f"Modificando DNS del adaptador {adaptador["nombre"]} a {dns_primario}...")
-
-    comando = f'netsh interface ip set dns name="{adaptador["nombre"]}" static {dns_primario}'
-    
-    subprocess.run(comando, shell=True)
-    print("Configuración de DNS modificada exitosamente.")
 
 def combinar_servidores_dns(dns_actuales, dns_archivo):
     """Combina los servidores DNS actuales con los del archivo, evitando duplicados."""
@@ -135,22 +128,243 @@ def obtener_dns_mas_rapidos(tiempos):
 
     return candidatos
 
+def obtener_saltos(servidor):
+    """Devuelve los saltos hasta el destino, o None si no se determina.
+    Lo vamos a utilizar para desempatar en caso de que haya varios servidores DNS con la misma media de tiempo."""
+
+    try:
+        servidor = str(IPv4Address(servidor))
+
+        resultado = subprocess.run(
+            ["tracert", "-4", "-d", "-h", "30", "-w", "500", servidor],
+            capture_output=True,
+            text=True,
+            encoding="oem",
+            errors="replace",
+            timeout=60,
+            check=True
+        )
+
+    except ValueError:
+        print(f"{servidor}: dirección IPv4 no válida.")
+        return None
+
+    except subprocess.TimeoutExpired:
+        print(f"{servidor}: tracert superó el tiempo máximo.")
+        return None
+
+    except (subprocess.CalledProcessError, OSError) as error:
+        print(f"{servidor}: no se pudo completar tracert ({error}).")
+        return None
+
+    for linea in resultado.stdout.splitlines():
+        campos = linea.split()
+
+        # Buscamos una fila numerada que termine en la IP del destino.
+        if (
+            len(campos) >= 2
+            and campos[0].isdigit()
+            and campos[-1] == servidor
+        ):
+            return int(campos[0])
+
+    print(f"{servidor}: no se pudo determinar el número de saltos.")
+    return None
+
+def desempatar_por_saltos(candidatos):
+    """Devuelve el ganador y sus saltos | (None, None) si no se resuelve."""
+
+    saltos_servidores = {}
+
+    for servidor in candidatos:
+        print(f"\nConsultando saltos hasta {servidor}...")
+        saltos = obtener_saltos(servidor)
+
+        if saltos is None:
+            # Sin conocer todas las rutas no aseguramos cuál tiene menos saltos.
+            return None, None
+
+        saltos_servidores[servidor] = saltos
+        print(f"{servidor}: {saltos} saltos.")
+
+    if not saltos_servidores:
+        return None, None
+
+    ganador = min(saltos_servidores, key=saltos_servidores.get)
+
+    return ganador, saltos_servidores[ganador]
+
+def obtener_nombre_interfaz(adaptador):
+    """Extrae el nombre de interfaz del encabezado de ipconfig.
+    Hasta ahora guardamos el encabezado completo, pero para modificar 
+    la configuración de DNS necesitamos solo el nombre de interfaz."""
+
+    encabezado = adaptador["nombre"]
+
+    prefijos = (
+        "Adaptador de Ethernet ",
+        "Adaptador de LAN inalámbrica ",
+        "Adaptador desconocido ",
+    )
+
+    for prefijo in prefijos:
+        if encabezado.startswith(prefijo):
+            return encabezado[len(prefijo):]
+
+    raise ValueError(f"No se reconoce el encabezado: {encabezado}") # Si no reconocemos el encabezado, lanzamos un error para que el usuario sepa que no se puede modificar la configuración de DNS de ese adaptador.
+
+
+def modificar_dns(adaptador, servidor):
+    """Guarda los DNS anteriores, aplica el ganador y verifica el resultado."""
+
+    try:
+        nombre = obtener_nombre_interfaz(adaptador)
+        servidor = str(IPv4Address(servidor))
+
+        # Consultamos también si los DNS anteriores eran DHCP o estáticos.
+        anterior = subprocess.run(
+            [
+                "netsh", "interface", "ipv4", "show", "dnsservers",
+                f"name={nombre}"
+            ],
+            capture_output=True,
+            text=True,
+            encoding="oem",
+            errors="replace",
+            timeout=10,
+            check=True
+        )
+
+        carpeta = Path(__file__).resolve().parent.parent.parent
+        fecha = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+        ruta = carpeta / f"dns_anteriores_{fecha}.txt"
+
+        # Conservamos una copia antes de ejecutar el cambio.
+        ruta.write_text(
+            f"Interfaz: {nombre}\n\n{anterior.stdout}",
+            encoding="utf-8"
+        )
+
+        print(f"Configuración anterior guardada en: {ruta}")
+
+        subprocess.run(
+            [
+                "netsh", "interface", "ipv4", "set", "dnsservers",
+                f"name={nombre}",
+                "source=static",
+                f"address={servidor}",
+                "validate=yes"
+            ],
+            capture_output=True,
+            text=True,
+            encoding="oem",
+            errors="replace",
+            timeout=30,
+            check=True
+        )
+
+    except ValueError as error:
+        print(f"No se puede realizar el cambio: {error}")
+        return False
+
+    except subprocess.CalledProcessError as error:
+        detalle = (error.stdout or "") + (error.stderr or "")
+        print(f"El comando terminó con un error:\n{detalle}")
+        return False
+
+    except subprocess.TimeoutExpired:
+        print("El comando superó el tiempo máximo. Revisa la configuración actual.")
+        return False
+
+    except OSError as error:
+        print(f"No se pudo completar la operación: {error}")
+        return False
+
+    # Volvemos a consultar para confirmar el cambio.
+    adaptadores = configuracion_red.obtener_adaptadores()
+
+    for actual in adaptadores:
+        if actual["nombre"] == adaptador["nombre"]:
+            if actual["dns"] == [servidor]:
+                print(f"DNS IPv4 modificado y verificado: {servidor}")
+                return True
+            break
+
+    print("El comando terminó, pero no se pudo verificar el cambio.")
+    print("Comprueba el adaptador con ipconfig /all.")
+    return False
+
+
 def menu_modificar_dns():
-    """Muestra el menú para modificar la configuración de DNS."""
+    """Compara los DNS y aplica el ganador cuando corresponde."""
 
-    # Obtenemos el adaptador seleccionado
-    adaptador = seleccionar_adaptador()
+    dns_archivo = archivos.solicitar_archivo_dns()
 
-    if not adaptador:
+    if not dns_archivo:
         return
 
-    print(f"\n--- DNS DEL ADAPTADOR: {adaptador['nombre']} ---")
+    adaptador = seleccionar_adaptador()
+
+    if adaptador is None:
+        return
 
     dns_actuales = adaptador["dns"]
 
+    print("\n--- DNS IPv4 ACTUALES ---")
+    for dns in dns_actuales:
+        print(dns)
+
     if not dns_actuales:
-        print("No se han encontrado servidores DNS IPv4 en este adaptador.")
+        print("No se encontraron DNS IPv4 configurados.")
+        print("Se cancela: no podemos comparar con la configuración actual.")
         return
 
-    for numero, dns in enumerate(dns_actuales, start=1):
-        print(f"{numero}. {dns}")
+    # Validamos y normalizamos las direcciones antes de compararlas.
+    try:
+        dns_actuales = [str(IPv4Address(ip)) for ip in dns_actuales]
+        dns_archivo = [str(IPv4Address(ip)) for ip in dns_archivo]
+
+    except ValueError as error:
+        print(f"Hay una dirección IPv4 no válida: {error}")
+        return
+
+    servidores = combinar_servidores_dns(dns_actuales, dns_archivo)
+    tiempos = dns_vel_test(servidores)
+
+    # Si falla un DNS actual, no afirmamos que el candidato lo supera.
+    if any(dns not in tiempos for dns in dns_actuales):
+        print("No se pudieron comparar todos los DNS actuales.")
+        print("No se modifica la configuración.")
+        return
+
+    candidatos = obtener_dns_mas_rapidos(tiempos)
+
+    if not candidatos:
+        print("No hay resultados válidos. No se modifica la configuración.")
+        return
+
+    if len(candidatos) == 1:
+        ganador = candidatos[0]
+        saltos = obtener_saltos(ganador)
+
+    else:
+        print("\nEmpate en tiempo: comparamos los saltos.")
+        ganador, saltos = desempatar_por_saltos(candidatos)
+
+        if ganador is None:
+            print("No se pudo resolver el empate. No se modifica el DNS.")
+            return
+
+    print(f"\nDNS ganador: {ganador}")
+    print(f"Media: {tiempos[ganador]:.2f} ms")
+    print(f"Saltos: {saltos if saltos is not None else 'no determinados'}")
+
+    if ganador in dns_actuales:
+        print("El ganador ya está configurado. No se modifica el DNS.")
+        return
+
+    if ganador not in dns_archivo:
+        print("El ganador no pertenece al archivo. No se modifica el DNS.")
+        return
+
+    modificar_dns(adaptador, ganador)
