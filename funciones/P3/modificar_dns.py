@@ -118,6 +118,23 @@ def dns_vel_test(servidores):
     return tiempos # Devolvemos el diccionario completo para poder luego medir los empates por saltos
 
 
+def obtener_dns_mas_rapidos(tiempos):
+    """Devuelve los servidores empatados en la menor media.
+    Si solo hay uno, ese es el más rápido con lo que no hace falta hacer el desempate."""
+
+    if not tiempos:
+        return []
+
+    menor_media = min(tiempos.values())
+
+    candidatos = []
+
+    for servidor, media in tiempos.items(): # Utilizo el for ya que si lo hicieramos solo con el min() nos devolvería solo el primero que encuentre y no todos los empatados
+        if media == menor_media:
+            candidatos.append(servidor)
+
+    return candidatos
+
 def menu_modificar_dns():
     """Muestra el menú para modificar la configuración de DNS."""
 
