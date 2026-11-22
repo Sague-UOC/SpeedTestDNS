@@ -6,6 +6,10 @@ import subprocess
 
 import funciones.P2.configuracion_red as configuracion_red # Podemos aprovechar las funciones de configuracion_red.py
 
+from time import perf_counter
+import dns.exception
+import dns.resolver
+
 def seleccionar_adaptador():
     """Permite al usuario modificar la configuración de DNS de su adaptador de red."""
 
@@ -49,6 +53,70 @@ def modificar_dns(adaptador, dns_primario):
     
     subprocess.run(comando, shell=True)
     print("Configuración de DNS modificada exitosamente.")
+
+def combinar_servidores_dns(dns_actuales, dns_archivo):
+    """Combina los servidores DNS actuales con los del archivo, evitando duplicados."""
+
+    servidores = []
+
+    for ip in dns_actuales + dns_archivo:
+        if ip not in servidores:
+            servidores.append(ip)
+
+    return servidores
+
+def medir_consulta_dns(servidor, dominio="www.google.com"):
+    """Devuelve la duración de una resolución DNS en ms(None si falla)."""
+
+    # Consultamos el servidor recibido.
+    resolver = dns.resolver.Resolver(configure=False)
+    resolver.nameservers = [servidor]
+    resolver.cache = None
+
+    try:
+        inicio = perf_counter()
+
+        resolver.resolve(
+            dominio,
+            "A",          # Solicitamos direcciones IPv4.
+            lifetime=2,   # Tiempo máximo de la resolución, en segundos.
+            search=False
+        )
+
+        return (perf_counter() - inicio) * 1000 # Convertimos a milisegundos
+
+    except (dns.exception.DNSException, OSError) as error:
+        print(f"{servidor}: consulta fallida ({error})")
+        return None
+
+def dns_vel_test(servidores):
+    """Realiza un test de velocidad a los servidores DNS y devuelve el más rápido.
+    Tenemos en cuenta el método para la elección: cada uno se mide 5 veces, se descarta el peor
+    tiempo y se calcula la media de los 4 restantes. El servidor con menor tiempo medio es el más rápido."""
+
+    tiempos = {}
+
+    for servidor in servidores:
+        tiempos_servidor = []
+
+        for intento in range(1, 6):
+            tiempo = medir_consulta_dns(servidor)
+
+            if tiempo is not None:
+                tiempos_servidor.append(tiempo)
+                print(f"{servidor} — intento {intento}: {tiempo:.2f} ms")
+
+        if len(tiempos_servidor) != 5:
+            print(f"{servidor}: no se pudieron realizar los 5 intentos, se descartan los resultados.")
+            continue
+        
+        # Descartamos el peor tiempo y calculamos la media de los 4 restantes
+        tiempos_servidor.remove(max(tiempos_servidor))
+        media_tiempo = sum(tiempos_servidor) / len(tiempos_servidor)
+        tiempos[servidor] = media_tiempo
+
+    return tiempos # Devolvemos el diccionario completo para poder luego medir los empates por saltos
+
 
 def menu_modificar_dns():
     """Muestra el menú para modificar la configuración de DNS."""
