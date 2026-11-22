@@ -45,7 +45,7 @@ Adaptador de Ethernet Ethernet 2:
    Dirección IPv4. . . . . . . . . . . . . . : 192.168.1.50(Preferido) 
    Máscara de subred . . . . . . . . . . . . : 255.255.255.0
    Concesión obtenida. . . . . . . . . . . . : domingo, 22 de noviembre de 2026 15:49:37
-   La concesión expira . . . . . . . . . . . : lunes, 23 de noviembre de 2026 3:49:31
+   La concesión expira . . . . . . . . . . . : lunes, 23 de noviembre de 2026 3:49:32
    Puerta de enlace predeterminada . . . . . : fe80::a28a:6ff:fea3:c980%11
                                        192.168.1.1
    Servidor DHCP . . . . . . . . . . . . . . : 192.168.1.1
