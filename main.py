@@ -44,9 +44,7 @@ def menu_principal():
         elif opcion == "5":
             menu_configuracion_red_completa()
         elif opcion == "6":
-            ganador, saltos = desempatar_por_saltos(["8.8.8.8", "1.1.1.1"])
-            print("Resultado:", ganador, saltos)
-            # menu_modificar_dns()
+            menu_modificar_dns()
         else:
             if opcion != "0":
                 print("Opción inválida. Por favor, seleccione una opción válida.")
