@@ -61,7 +61,7 @@ def info_mac():
     # guardamos el informe en la carpeta principal del proyecto
     # en este caso será .parent.parent
 
-    carpeta_proyecto = Path(__file__).resolve().parent.parent
+    carpeta_proyecto = Path(__file__).resolve().parent.parent.parent
     ruta_csv = carpeta_proyecto / "informacion_localSague.csv"
 
     try:

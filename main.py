@@ -9,6 +9,7 @@ from funciones.P2.informacion_mac import info_mac
 from funciones.P2.configuracion_red import informe_adaptador
 from funciones.P3.archivos import solicitar_archivo_dns
 from funciones.P3.configuracion_red_completa import menu_configuracion_red_completa
+from funciones.P3.modificar_dns import menu_modificar_dns
 
 
 def menu_principal():
@@ -24,6 +25,7 @@ def menu_principal():
         print("3. Configuración de Red")
         print("4. Leer IPs DNS")
         print("5. Configuración de Red Completa")
+        print("6. Modificar DNS")
         print("0. Salir")
 
         # lee la opción del usuario
@@ -40,6 +42,8 @@ def menu_principal():
             solicitar_archivo_dns()
         elif opcion == "5":
             menu_configuracion_red_completa()
+        elif opcion == "6":
+            menu_modificar_dns()
         else:
             if opcion != "0":
                 print("Opción inválida. Por favor, seleccione una opción válida.")

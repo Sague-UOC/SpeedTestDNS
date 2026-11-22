@@ -9,7 +9,7 @@ otra que no se considera relevante, y será capaz de extraer y mostrar la que se
 detallado.
 '''
 import subprocess
-from ipaddress import IPv4Address
+from ipaddress import IPv4Address, ip_address
 from pathlib import Path
 
 def obtener_adaptadores():
@@ -18,7 +18,7 @@ def obtener_adaptadores():
 
     try:
         resultado = subprocess.run(
-            ["ipconfig"],
+            ["ipconfig", "/all"], # "/all" para obtener la configuración completa ya que se reutiliza la función en el menú 6 y así obtenemos la info de DNS también
             capture_output= True,
             text= True,
             encoding= "oem",
@@ -51,6 +51,7 @@ def obtener_adaptadores():
     #                                   192.168.1.1
     # como estamos trabajando con IPv4 deberemos recoger 192.168.1.1 en este caso
     leyendo_puerta = False
+    leyendo_dns = False # Para buscar las líneas de DNS
 
     for linea in resultado.stdout.splitlines():
         texto = linea.strip()
@@ -62,12 +63,14 @@ def obtener_adaptadores():
                 "nombre": texto[:-1], # conserva el encabezado quitando los : finales
                 "ip": "no asig",
                 "mascara": "no asig",
-                "puerta_enlace": "no asig"
+                "puerta_enlace": "no asig",
+                "dns": [] # DNS añadido por las nuevas funciones del menú 6
             }
 
             # actualizamos la lista de adaptadores guardando el actual
             adaptadores.append(adaptador_actual)
             leyendo_puerta = False
+            leyendo_dns = False
             continue
 
         # ignoramos las líneas vacías y al primer adaptador (inicialización)
@@ -88,6 +91,23 @@ def obtener_adaptadores():
             leyendo_puerta = True
             texto = texto.split(":", 1)[1].strip()
 
+        elif "Servidores DNS" in texto:
+            leyendo_puerta = False
+            leyendo_dns = True
+
+            # El primer DNS puede estar en la misma línea que la etiqueta.
+            valor = texto.split(":", 1)[1].strip()
+
+            try:
+                direccion = ip_address(valor)
+
+            except ValueError:
+                pass  # Si no hay una IP aquí, se buscará en la siguiente línea.
+
+            else:
+                if direccion.version == 4:
+                    adaptador_actual["dns"].append(str(direccion))
+
         elif ":" in texto:
             # otra propiedad indica que ha terminado el campo anterior.
             leyendo_puerta = False
@@ -102,6 +122,19 @@ def obtener_adaptadores():
 
             else:
                 adaptador_actual["puerta_enlace"] = str(puerta) # guardamos la puerta cuando la encontramos
+
+        if leyendo_dns:
+            try:
+                direccion = IPv4Address(texto) # comprobamos si el texto es un DNS IPv4
+            
+            except ValueError:
+                leyendo_dns = False # si no es un DNS IPv4, dejamos de buscarlo
+
+            else:
+                if direccion.version == 4: # solo guardamos DNS IPv4
+                    adaptador_actual["dns"].append(str(direccion)) # guardamos el DNS cuando lo encontramos
+
+                continue
 
     return adaptadores
 
@@ -159,7 +192,7 @@ def informe_adaptador():
 
     # guardamos el documento formato adaptador<apellido1>.txt de la misma forma que hemos
     # guardado antes el csv en la carpeta principal del proyecto
-    carpeta_proyecto = Path(__file__).resolve().parent.parent
+    carpeta_proyecto = Path(__file__).resolve().parent.parent.parent
     ruta_txt = carpeta_proyecto / "adaptadorSague.txt"
 
     try:

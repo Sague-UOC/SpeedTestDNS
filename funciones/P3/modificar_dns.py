@@ -59,8 +59,13 @@ def menu_modificar_dns():
     if not adaptador:
         return
 
-    # Solicitamos al usuario que ingrese las nuevas direcciones DNS
-    dns_primario = input("Ingrese la dirección DNS primaria: ").strip()
+    print(f"\n--- DNS DEL ADAPTADOR: {adaptador['nombre']} ---")
 
-    # Modificamos la configuración de DNS del adaptador seleccionado
-    modificar_dns(adaptador, dns_primario)
+    dns_actuales = adaptador["dns"]
+
+    if not dns_actuales:
+        print("No se han encontrado servidores DNS IPv4 en este adaptador.")
+        return
+
+    for numero, dns in enumerate(dns_actuales, start=1):
+        print(f"{numero}. {dns}")
