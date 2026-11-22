@@ -4,9 +4,11 @@ from funciones.informacion_mac import info_mac
 from funciones.configuracion_red import informe_adaptador
 """
 
-from funciones.comprobacion_ip import menu_comprobacion_ip
-from funciones.informacion_mac import info_mac
-from funciones.configuracion_red import informe_adaptador
+from funciones.P2.comprobacion_ip import menu_comprobacion_ip
+from funciones.P2.informacion_mac import info_mac
+from funciones.P2.configuracion_red import informe_adaptador
+from funciones.P3.archivos import solicitar_archivo_dns
+from funciones.P3.configuracion_red_completa import menu_configuracion_red_completa
 
 
 def menu_principal():
@@ -20,6 +22,7 @@ def menu_principal():
         print("1. Comprobación de IP")
         print("2. Información de MAC")
         print("3. Configuración de Red")
+        print("4. Leer IPs DNS")
         print("0. Salir")
 
         # lee la opción del usuario
@@ -32,6 +35,10 @@ def menu_principal():
             info_mac()
         elif opcion == "3":
             informe_adaptador()
+        elif opcion == "4":
+            solicitar_archivo_dns()
+        elif opcion == "5":
+            menu_configuracion_red_completa()
         else:
             if opcion != "0":
                 print("Opción inválida. Por favor, seleccione una opción válida.")
