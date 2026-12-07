@@ -1,0 +1,30 @@
+<?xml version='1.0' encoding='utf-8'?>
+<informe_red>
+    <generado>
+        <autor>
+            <nombre>Lluis</nombre>
+            <semestre>3</semestre>
+            <fecha>2026-12-07T19:34:44+01:00</fecha>
+        </autor>
+    </generado>
+    <adaptador>
+        <nombre>Adaptador de LAN inalámbrica Wi-Fi 2</nombre>
+        <ip>10.87.132.172</ip>
+        <mascara>255.255.255.0</mascara>
+        <puerta_enlace>10.87.132.195</puerta_enlace>
+        <dns>
+            <primario>10.87.132.195</primario>
+            <tiempo_medio_ms>5.22</tiempo_medio_ms>
+            <ruta>
+                <estado>Destino alcanzado</estado>
+                <numero_saltos>1</numero_saltos>
+                <saltos>
+                    <salto>
+                        <numero>1</numero>
+                        <ip>10.87.132.195</ip>
+                    </salto>
+                </saltos>
+            </ruta>
+        </dns>
+    </adaptador>
+</informe_red>

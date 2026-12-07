@@ -130,9 +130,8 @@ def obtener_dns_mas_rapidos(tiempos):
 
     return candidatos
 
-def obtener_saltos(servidor):
-    """Devuelve los saltos hasta el destino, o None si no se determina.
-    Lo vamos a utilizar para desempatar en caso de que haya varios servidores DNS con la misma media de tiempo."""
+def obtener_ruta(servidor):
+    """Devuelve el detalle de la ruta, o None si falla la ejecución. """
 
     try:
         servidor = str(IPv4Address(servidor))
@@ -160,18 +159,61 @@ def obtener_saltos(servidor):
         return None
 
     for linea in resultado.stdout.splitlines():
+            saltos = []
+    numero_saltos = None
+
+    for linea in resultado.stdout.splitlines():
         campos = linea.split()
 
-        # Buscamos una fila numerada que termine en la IP del destino.
-        if (
-            len(campos) >= 2
-            and campos[0].isdigit()
-            and campos[-1] == servidor
-        ):
-            return int(campos[0])
+        # Solo procesamos las filas numeradas de la traza.
+        if len(campos) < 2 or not campos[0].isdigit():
+            continue
 
-    print(f"{servidor}: no se pudo determinar el número de saltos.")
-    return None
+        numero = int(campos[0])
+        ip_salto = None
+
+        # Buscamos una IPv4 entre los datos de esta fila.
+        # Si solo aparecen asteriscos, conservamos None.
+        for campo in reversed(campos[1:]):
+            try:
+                ip_salto = str(IPv4Address(campo))
+
+            except ValueError:
+                continue
+
+            else:
+                break
+
+        saltos.append({
+            "numero": numero,
+            "ip": ip_salto
+        })
+
+        # Conservamos el criterio anterior para reconocer el destino.
+        if campos[-1] == servidor:
+            numero_saltos = numero
+            break
+
+    return {
+        "saltos": saltos,
+        "numero_saltos": numero_saltos,
+        "destino_alcanzado": numero_saltos is not None
+    }
+
+def obtener_saltos(servidor):
+    """Devuelve los saltos hasta el destino, o None si no se determina.
+    Lo vamos a utilizar para desempatar en caso de que haya varios servidores DNS con la misma media de tiempo."""
+
+    ruta = obtener_ruta(servidor)
+
+    if ruta is None:
+        return None
+
+    if ruta["numero_saltos"] is None:
+        print(f"{servidor}: no se pudo determinar el número de saltos.")
+    
+
+    return ruta["numero_saltos"]
 
 def desempatar_por_saltos(candidatos):
     """Devuelve el ganador y sus saltos | (None, None) si no se resuelve."""
