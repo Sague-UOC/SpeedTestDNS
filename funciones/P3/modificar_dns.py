@@ -15,14 +15,14 @@ import dns.exception
 import dns.resolver
 
 def seleccionar_adaptador():
-    """Permite al usuario modificar la configuración de DNS de su adaptador de red."""
+    """Selecciona un adaptador de red."""
 
     # Obtenemos la lista de adaptadores de red
     adaptadores = configuracion_red.obtener_adaptadores()
 
     if not adaptadores:
         print("No se encontraron adaptadores de red.")
-        return
+        return None
 
     # Mostramos los adaptadores al usuario
     print("\n--- ADAPTADORES DE RED DISPONIBLES ---")
@@ -38,6 +38,7 @@ def seleccionar_adaptador():
 
         except ValueError:
             print("Entrada inválida. Por favor, ingrese un número.")
+            continue
 
         if seleccion == 0:
             return None  # Volvemos al menú principal
@@ -83,9 +84,10 @@ def medir_consulta_dns(servidor, dominio="www.google.com"):
         return None
 
 def dns_vel_test(servidores):
-    """Realiza un test de velocidad a los servidores DNS y devuelve el más rápido.
-    Tenemos en cuenta el método para la elección: cada uno se mide 5 veces, se descarta el peor
-    tiempo y se calcula la media de los 4 restantes. El servidor con menor tiempo medio es el más rápido."""
+    """Devuelve un diccionario {servidor: tiempo_medio_ms}.
+    Para cada servidor exige cinco mediciones válidas, descarta
+    la mayor y promedia las cuatro restantes.
+    """
 
     tiempos = {}
 

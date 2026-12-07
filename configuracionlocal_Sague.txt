@@ -39,20 +39,19 @@ Adaptador de Ethernet Ethernet 2:
    DHCP habilitado . . . . . . . . . . . . . : sí
    Configuración automática habilitada . . . : sí
    Dirección IPv6 . . . . . . . . . . : fd60:3572:aa0b:eb63:16a7:3679:405f:70d6(Preferido) 
-   Dirección IPv6 temporal. . . . . . : fd60:3572:aa0b:eb63:5cfa:9be6:5b7a:f559(Preferido) 
-   Dirección IPv6 temporal. . . . . . : fd60:3572:aa0b:eb63:8db4:729d:1b5b:302f(Obsoleto) 
+   Dirección IPv6 temporal. . . . . . : fd60:3572:aa0b:eb63:69f6:63ed:6365:8ecb(Preferido) 
    Vínculo: dirección IPv6 local. . . : fe80::94c2:136b:5eaa:c89e%11(Preferido) 
-   Dirección IPv4. . . . . . . . . . . . . . : 192.168.1.50(Preferido) 
+   Dirección IPv4. . . . . . . . . . . . . . : 192.168.1.52(Preferido) 
    Máscara de subred . . . . . . . . . . . . : 255.255.255.0
-   Concesión obtenida. . . . . . . . . . . . : domingo, 22 de noviembre de 2026 15:49:37
-   La concesión expira . . . . . . . . . . . : lunes, 23 de noviembre de 2026 3:49:32
+   Concesión obtenida. . . . . . . . . . . . : lunes, 7 de diciembre de 2026 12:01:56
+   La concesión expira . . . . . . . . . . . : martes, 8 de diciembre de 2026 0:01:52
    Puerta de enlace predeterminada . . . . . : fe80::a28a:6ff:fea3:c980%11
                                        192.168.1.1
    Servidor DHCP . . . . . . . . . . . . . . : 192.168.1.1
    IAID DHCPv6 . . . . . . . . . . . . . . . : 535083386
    DUID de cliente DHCPv6. . . . . . . . . . : 00-01-00-01-2B-7B-16-04-E4-B9-7A-00-47-4E
-   Servidores DNS. . . . . . . . . . . . . . : 80.58.61.250
-                                       80.58.61.254
+   Servidores DNS. . . . . . . . . . . . . . : 80.58.61.251
+                                       80.58.61.252
    NetBIOS sobre TCP/IP. . . . . . . . . . . : habilitado
 
 Adaptador de LAN inalámbrica Conexión de área local* 1:

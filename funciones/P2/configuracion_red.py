@@ -80,7 +80,9 @@ def obtener_adaptadores():
         # inicializamos todos los campos buscando uno por uno en el texto
         # texto.split(":", 1)[1].strip() --> esto nos obtiene el primer valor después de : y elimina espacios
         if "Dirección IPv4" in texto:
-            adaptador_actual["ip"] = texto.split(":", 1)[1].strip()
+            valor = texto.split(":", 1)[1].strip() # Nos interesa guardar unicamente la dirección. Con esto evitamos que existan mensajes como (Preferido) o similares.
+
+            adaptador_actual["ip"] = valor.split("(", 1)[0].strip()
             leyendo_puerta = False
 
         elif "Máscara de subred" in texto:
@@ -108,6 +110,8 @@ def obtener_adaptadores():
                 if direccion.version == 4:
                     adaptador_actual["dns"].append(str(direccion))
 
+            continue
+
         elif ":" in texto:
             # otra propiedad indica que ha terminado el campo anterior.
             leyendo_puerta = False
@@ -125,13 +129,13 @@ def obtener_adaptadores():
 
         if leyendo_dns:
             try:
-                direccion = IPv4Address(texto) # comprobamos si el texto es un DNS IPv4
+                direccion = ip_address(texto) # comprobamos si el texto es un DNS IPv4
             
             except ValueError:
-                leyendo_dns = False # si no es un DNS IPv4, dejamos de buscarlo
+                leyendo_dns = False # si no es un DNS, dejamos de buscarlo
 
             else:
-                if direccion.version == 4: # solo guardamos DNS IPv4
+                if direccion.version == 4: # Guardamos DNS IPv4 y IPv6, pero solo los IPv4 se guardan
                     adaptador_actual["dns"].append(str(direccion)) # guardamos el DNS cuando lo encontramos
 
                 continue

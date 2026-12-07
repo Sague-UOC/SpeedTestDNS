@@ -10,7 +10,7 @@ from funciones.P2.configuracion_red import informe_adaptador
 from funciones.P3.archivos import solicitar_archivo_dns
 from funciones.P3.configuracion_red_completa import menu_configuracion_red_completa
 from funciones.P3.modificar_dns import menu_modificar_dns
-from funciones.P3.modificar_dns import desempatar_por_saltos
+from funciones.P4.red import submenu_red
 
 
 def menu_principal():
@@ -27,6 +27,7 @@ def menu_principal():
         print("4. Leer IPs DNS")
         print("5. Configuración de Red Completa")
         print("6. Modificar DNS")
+        print("7. Fichero XML de Red")
         print("0. Salir")
 
         # lee la opción del usuario
@@ -45,6 +46,8 @@ def menu_principal():
             menu_configuracion_red_completa()
         elif opcion == "6":
             menu_modificar_dns()
+        elif opcion == "7":
+            submenu_red()
         else:
             if opcion != "0":
                 print("Opción inválida. Por favor, seleccione una opción válida.")
